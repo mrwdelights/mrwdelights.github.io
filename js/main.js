@@ -8,7 +8,34 @@
   }
   const M = window.MRW_MENU;
   const MAX_QTY = 30, MAX_LINES = 40;
-  const IG_DM = 'https://ig.me/m/' + M.instagram;
+
+  /* ---------------- social links: open the Instagram / TikTok app on phones ----------------
+     A link opened in a new tab (target=_blank / window.open) stays in the browser, which then asks
+     the visitor to log in. On phones we navigate in the same tab, which lets iOS universal links
+     open the app; on Android we use an intent:// link that opens the app if it is installed and
+     falls back to the normal web page otherwise. Desktop keeps the new-tab behaviour. */
+  const UA = navigator.userAgent;
+  const IS_ANDROID = /Android/i.test(UA);
+  const IS_MOBILE = IS_ANDROID || /iPhone|iPad|iPod/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA));
+  const SOCIAL = {
+    'ig':     { url: 'https://www.instagram.com/' + M.instagram + '/', host: 'instagram.com/_u/' + M.instagram + '/', pkg: 'com.instagram.android' },
+    'ig-dm':  { url: 'https://ig.me/m/' + M.instagram,                 host: 'ig.me/m/' + M.instagram,                 pkg: 'com.instagram.android' },
+    'tiktok': { url: 'https://www.tiktok.com/@' + M.instagram,         host: 'www.tiktok.com/@' + M.instagram,         pkg: 'com.zhiliaoapp.musically' }
+  };
+  const socialHref = kind => {
+    const s = SOCIAL[kind];
+    if (!IS_ANDROID) return s.url;
+    return `intent://${s.host}#Intent;scheme=https;package=${s.pkg};S.browser_fallback_url=${encodeURIComponent(s.url)};end`;
+  };
+  const openSocial = kind => {
+    if (IS_MOBILE) window.location.href = socialHref(kind);
+    else window.open(SOCIAL[kind].url, '_blank', 'noopener');
+  };
+  document.querySelectorAll('a[data-social]').forEach(a => {
+    const kind = a.dataset.social; if (!SOCIAL[kind]) return;
+    if (IS_MOBILE) { a.href = socialHref(kind); a.removeAttribute('target'); }
+    else a.href = SOCIAL[kind].url;
+  });
   const PREFIX = ['sushi', 'onigiri', 'gyoza'];          // names that need their category to be clear
   const KEY = 'mrw-cart-v1';
   const $ = (s, r = document) => r.querySelector(s);
@@ -231,13 +258,17 @@
     let ok = false; try { ok = document.execCommand('copy'); } catch {}
     ta.remove(); return ok;
   };
+  let sendRetry = false;
   $('#send').addEventListener('click', () => {
     const text = message();
-    let ok = copySync(text);
-    if (!ok && navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Message copied! Paste it in my DMs 💌')).catch(() => {});
-    toast(ok ? 'Message copied! Paste it in my DMs 💌' : 'Opening Instagram… copy the message above if needed');
-    if (!ok) $('.preview').open = true;
-    window.open(IG_DM, '_blank', 'noopener');
+    const ok = copySync(text);
+    // navigate inside the tap itself: phones only hand a link to the Instagram app during a user gesture
+    if (ok || sendRetry) { toast('Message copied! Paste it in my DMs 💌'); sendRetry = false; openSocial('ig-dm'); return; }
+    // copy blocked: show the message so it can be copied by hand; the next tap opens Instagram
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Message copied! Tap again to open Instagram 💌')).catch(() => {});
+    $('.preview').open = true;
+    toast('Copy the message above, then tap again to open Instagram');
+    sendRetry = true;
   });
 
   /* toast */
