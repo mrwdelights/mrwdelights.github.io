@@ -1,6 +1,13 @@
 (() => {
   'use strict';
+  // anti-clickjacking: GitHub Pages can't send frame-ancestors / X-Frame-Options, so refuse to run inside a frame
+  if (window.top !== window.self) {
+    document.documentElement.hidden = true;
+    try { window.top.location.replace(window.location.href); } catch { /* sandboxed frame: stay hidden */ }
+    return;
+  }
   const M = window.MRW_MENU;
+  const MAX_QTY = 30, MAX_LINES = 40;
   const IG_DM = 'https://ig.me/m/' + M.instagram;
   const PREFIX = ['sushi', 'onigiri', 'gyoza'];          // names that need their category to be clear
   const KEY = 'mrw-cart-v1';
@@ -29,7 +36,7 @@
 
     let html = '';
     if (cat.photo) html += `<figure class="pola panel-photo"><img src="img/${cat.photo}-600.webp" width="600" height="${imgDims[cat.photo] || 800}" alt="" loading="lazy" decoding="async"><figcaption>${esc(cat.title)}</figcaption></figure>`;
-    html += '<div class="panel-body" style="display:grid;gap:18px">';
+    html += '<div class="panel-body">';
     html += `<div class="panel-top"><div><p class="hand">${esc(cat.kicker || '')}</p>${cat.note ? `<p class="note">${esc(cat.note)}</p>` : ''}</div>`;
     if (cat.crispy) html += `<label class="switch"><input type="checkbox" data-crispy="${cat.id}"> Crispy <span class="plus">+${M.crispyExtra} DA</span></label>`;
     html += '</div>';
@@ -81,15 +88,30 @@
   });
 
   /* ---------------- cart ---------------- */
-  let cart = [];
-  try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch { cart = []; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {} };
-
   const find = (catId, name) => {
     const cat = M.categories.find(c => c.id === catId); if (!cat) return null;
     for (const g of cat.groups) { const it = g.items.find(i => i.name === name); if (it) return { cat, it }; }
     return null;
   };
+  // never trust what is stored on the device: keep only lines that exist in the menu, with sane values.
+  // Prices are never stored, they always come from menu.js.
+  const clean = raw => {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const l of raw.slice(0, MAX_LINES)) {
+      if (!l || typeof l !== 'object' || typeof l.cat !== 'string' || typeof l.name !== 'string') continue;
+      const f = find(l.cat, l.name); if (!f) continue;
+      const opt = l.opt, qty = l.qty;
+      if (!Number.isInteger(opt) || opt < 0 || opt >= f.it.options.length) continue;
+      if (!Number.isInteger(qty) || qty < 1) continue;
+      out.push({ cat: l.cat, name: l.name, opt, crispy: l.crispy === true && !!f.cat.crispy, qty: Math.min(qty, MAX_QTY) });
+    }
+    return out;
+  };
+  let cart = [];
+  try { cart = clean(JSON.parse(localStorage.getItem(KEY))); } catch { cart = []; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {} };
+  save();                                                  // overwrite whatever was stored with the cleaned version
   const lineInfo = l => {
     const f = find(l.cat, l.name); if (!f) return null;
     const [label, base] = f.it.options[l.opt] || [];
@@ -101,9 +123,12 @@
   };
 
   const add = (catId, name, opt, btn) => {
-    const isCrispy = !!crispy[catId];
+    const f = find(catId, name);
+    if (!f || !Number.isInteger(opt) || opt < 0 || opt >= f.it.options.length) return;
+    const isCrispy = !!crispy[catId] && !!f.cat.crispy;
     const ex = cart.find(l => l.cat === catId && l.name === name && l.opt === opt && !!l.crispy === isCrispy);
-    if (ex) ex.qty++; else cart.push({ cat: catId, name, opt, crispy: isCrispy, qty: 1 });
+    if (ex) { if (ex.qty >= MAX_QTY) { toast(`Max ${MAX_QTY} per item: DM me for bigger orders`); return; } ex.qty++; }
+    else { if (cart.length >= MAX_LINES) { toast('Your order is full: DM me for bigger orders'); return; } cart.push({ cat: catId, name, opt, crispy: isCrispy, qty: 1 }); }
     save(); render();
     if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
     const bc = $('#bar-cart'); bc.classList.remove('bump'); void bc.offsetWidth; bc.classList.add('bump');
@@ -129,7 +154,7 @@
       return `• ${l.qty}× ${i.title}${i.label ? ' (' + i.label + ')' : ''} : ${i.unit == null ? 'price by DM' : fmt(i.unit * l.qty)}`;
     }).filter(Boolean);
     const deliv = ($('input[name="deliv"]:checked') || {}).value || '';
-    const note = $('#note').value.trim();
+    const note = $('#note').value.replace(/[\u0000-\u0009\u000B-\u001F\u007F‪-‮⁦-⁩]/g, '').trim().slice(0, 300);
     return [
       "Hi! 🌷 I'd like to order:",
       ...rows,
@@ -162,7 +187,7 @@
 
   $('#lines').addEventListener('click', e => {
     const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
-    if (inc) cart[+inc.dataset.inc].qty++;
+    if (inc) { const l = cart[+inc.dataset.inc]; if (l.qty < MAX_QTY) l.qty++; else toast(`Max ${MAX_QTY} per item: DM me for bigger orders`); }
     else if (dec) { const l = cart[+dec.dataset.dec]; if (--l.qty <= 0) cart.splice(+dec.dataset.dec, 1); }
     else return;
     save(); render();

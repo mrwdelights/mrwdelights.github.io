@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MRW Delights · Homemade sushi &amp; sweet treats in Algiers</title>
 <meta name="description" content="Homemade sushi, onigiri, gyoza, Tasty Crousty and pastries in Algiers (Ouled Fayet). Full menu with prices. Free delivery at Fac Centrale. Order by Instagram DM @mrw.delights.">
@@ -48,7 +50,7 @@
 <a class="skip" href="#menu">Skip to the menu</a>
 
 <!-- reusable doodles -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg class="sprite" width="0" height="0" aria-hidden="true">
   <defs>
     <symbol id="i-heart" viewBox="0 0 100 92"><path d="M50 86 C20 64 6 46 8 28 C10 12 26 4 38 8 C45 10 49 16 50 22 C52 14 58 8 66 7 C80 5 94 16 92 32 C90 50 74 66 50 86Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-spark" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0Z" fill="currentColor"/></symbol>
@@ -208,7 +210,7 @@
     </div>
     <div class="occ">
       <article class="occ-card">
-        <img src="img/red-velvet-600.webp" srcset="img/red-velvet-600.webp 600w, img/red-velvet-1200.webp 788w" sizes="(min-width: 900px) 340px, 86vw" width="600" height="1066" style="object-position:50% 78%" alt="Homemade red velvet birthday cake" loading="lazy" decoding="async">
+        <img src="img/red-velvet-600.webp" srcset="img/red-velvet-600.webp 600w, img/red-velvet-1200.webp 788w" sizes="(min-width: 900px) 340px, 86vw" width="600" height="1066" class="obj-low" alt="Homemade red velvet birthday cake" loading="lazy" decoding="async">
         <div><h3>🎂 Birthdays</h3><p>Sushi cake, red velvet… a birthday cake that looks like you. Tell me the date and the number of guests.</p></div>
       </article>
       <article class="occ-card">
@@ -274,6 +276,7 @@
       <details><summary>What's “Crispy”?</summary><p>Any roll can be made Crispy (breaded and golden) for +100 DA. Switch on “Crispy” in the Sushi menu before adding.</p></details>
       <details><summary>Allergies or ingredients?</summary><p>Just ask me before ordering. I'll tell you exactly what's inside.</p></details>
       <details><summary>Group or club orders?</summary><p>Yes! Send me the number of people and what you'd like, and I'll make you a proposal.</p></details>
+      <details><summary>How do I know it's really me?</summary><p>My only accounts are <b>@mrw.delights</b> on Instagram and TikTok, and this site is <b>mrwdelights.github.io</b>. If another account or site uses my name, it's not me: tell me by DM.</p></details>
     </div>
   </div>
 </section>
@@ -327,7 +330,7 @@
     <label><input type="radio" name="deliv" value="Somewhere else (to discuss)"> Somewhere else</label>
   </fieldset>
   <label class="note-label" for="note">Note (optional)</label>
-  <textarea id="note" rows="2" placeholder="Day, time, allergies…"></textarea>
+  <textarea id="note" rows="2" maxlength="300" placeholder="Day, time, allergies…"></textarea>
 
   <details class="preview"><summary>See the message</summary><pre id="msg"></pre></details>
   <button class="btn btn-ig full" type="button" id="send"><svg aria-hidden="true"><use href="#i-ig"/></svg>Copy &amp; open Instagram</button>
