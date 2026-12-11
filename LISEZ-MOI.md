@@ -17,6 +17,13 @@ Site d'une seule page, en anglais, sans framework, hébergé sur GitHub Pages.
 Ouvrir `data/menu.js` et modifier le nombre. Exemple : `['8 Pis', 800]` devient `['8 Pis', 850]`.
 Un prix `null` s'affiche « Price by DM ». Les noms de produits restent tels qu'ils sont sur le menu de Marwa : ne pas les traduire.
 
+## Changer une photo du menu
+
+Dans `data/menu.js`, `photo: 'onigiri'` affiche `img/onigiri-600.webp` (et `onigiri-1200.webp` sur grand écran).
+- `photo` sur un **groupe** (ex. `AVOCAT`) : une grande photo pour tout le groupe, les parfums listés à côté.
+- `photo` sur un **article** (ex. `Brownie`) : l'article a sa propre carte. `photo: null` affiche « Photo coming soon ».
+Pour une nouvelle photo, ajouter son nom et sa taille dans la liste `IMG` en haut de `js/main.js`.
+
 ## Comment le client commande
 
 1. Il touche une taille dans le menu : l'article s'ajoute, et le total s'affiche en bas de l'écran.
@@ -29,6 +36,9 @@ Le panier reste en mémoire sur le téléphone du client s'il ferme la page.
 
 - **Paiement et horaires de livraison** : la FAQ dit « Details by DM » pour l'instant.
 - **Le nom de 2 desserts** : « Crunchy cake » (dessert chocolat en pot) et « Cinnamon roll ».
-- **Le texte « À propos »** : un `<!-- TODO Marwa -->` est dans `index.html`.
-- **L'adresse du site** une fois en ligne : à ajouter dans les balises `og:image` et `og:url`, sinon l'aperçu du lien ne s'affiche pas partout.
-- Les **zones de livraison** en dehors de la Fac Centrale.
+- **Le texte « Hi, I'm Marwa »** en haut de la page : un `<!-- TODO Marwa -->` est dans `index.html`.
+- **Une photo du Brownie** (pour l'instant « Photo coming soon »).
+- **Confirmer les photos** : onigiri crispy coupé en deux, Crunchy cake (pot au chocolat).
+- Les **zones de livraison** en dehors de « la Fac centrale ».
+
+Règle de texte : « la Fac centrale » s'écrit toujours entre guillemets (on change de langue).

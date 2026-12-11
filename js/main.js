@@ -46,41 +46,54 @@
   /* ---------------- menu rendering ---------------- */
   const crispy = {};                                       // category id -> boolean
   const tabs = $('#tabs'), panels = $('#panels');
-  const imgDims = { california: 1061, gyoza: 1066, 'tasty-bowls': 1333, 'choco-cup': 771, 'sushi-cake': 800 };
+  // [height of the 600px version, width of the large version]
+  const IMG = { california: [1061, 792], gyoza: [1066, 788], 'tasty-bowls': [1333, 630], 'sushi-cake': [800, 1050], 'sushi-cake-2': [450, 1200],
+    pancakes: [387, 1200], cinnamon: [827, 1016], assortiment: [569, 1200], 'crispy-box': [1066, 788], 'sushi-long': [1066, 788],
+    onigiri: [450, 1200], 'red-velvet-slice': [450, 1200], crunchy: [450, 700], 'red-velvet': [1066, 788] };
+  const imgTag = (name, alt, sizes) => {
+    const d = IMG[name] || [450, 600];
+    return `<img src="img/${name}-600.webp" srcset="img/${name}-600.webp 600w, img/${name}-1200.webp ${d[1]}w" sizes="${sizes}" width="600" height="${d[0]}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+  };
+  const optsHtml = (cat, it) => '<div class="opts">' + it.options.map(([label, price], oi) => {
+    const data = `data-add="${cat.id}|${esc(it.name)}|${oi}"`;
+    const aria = esc(`Add ${it.name}${label ? ' ' + label : ''} to my order`);
+    if (price == null) return `<button class="opt ask" type="button" ${data} aria-label="${aria}"><span>${label ? esc(label) : 'Price'}<b>by DM</b></span><span class="plus" aria-hidden="true">+</span></button>`;
+    return `<button class="opt" type="button" ${data} data-base="${price}" aria-label="${aria}"><span>${esc(label)}<b>${fmt(price)}</b></span><span class="plus" aria-hidden="true">+</span></button>`;
+  }).join('') + '</div>';
+  const nice = s => s.charAt(0) + s.slice(1).toLowerCase();
 
   M.categories.forEach((cat, ci) => {
     const t = document.createElement('button');
-    t.className = 'tab'; t.type = 'button'; t.role = 'tab';
+    t.className = 'tab'; t.type = 'button'; t.setAttribute('role', 'tab');
     t.id = 'tab-' + cat.id; t.setAttribute('aria-controls', 'panel-' + cat.id);
     t.setAttribute('aria-selected', ci === 0 ? 'true' : 'false'); t.tabIndex = ci === 0 ? 0 : -1;
     t.textContent = cat.title;
     tabs.appendChild(t);
 
     const p = document.createElement('div');
-    p.className = 'panel' + (cat.photo ? ' has-photo' : ''); p.id = 'panel-' + cat.id;
+    p.className = 'panel'; p.id = 'panel-' + cat.id;
     p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', t.id);
     if (ci) p.hidden = true;
 
-    let html = '';
-    if (cat.photo) html += `<figure class="pola panel-photo"><img src="img/${cat.photo}-600.webp" width="600" height="${imgDims[cat.photo] || 800}" alt="" loading="lazy" decoding="async"><figcaption>${esc(cat.title)}</figcaption></figure>`;
-    html += '<div class="panel-body">';
-    html += `<div class="panel-top"><div><p class="hand">${esc(cat.kicker || '')}</p>${cat.note ? `<p class="note">${esc(cat.note)}</p>` : ''}</div>`;
-    if (cat.crispy) html += `<label class="switch"><input type="checkbox" data-crispy="${cat.id}"> Crispy <span class="plus">+${M.crispyExtra} DA</span></label>`;
+    let html = `<div class="panel-top"><p class="script">${esc(cat.kicker || '')}</p>`;
+    if (cat.crispy) html += `<label class="switch"><input type="checkbox" data-crispy="${cat.id}"> Crispy <span class="plus-p">+${M.crispyExtra} DA</span></label>`;
     html += '</div>';
     cat.groups.forEach(g => {
-      html += `<div class="group"><h3>${esc(g.name)}</h3>`;
-      g.items.forEach(it => {
-        html += `<div class="item"><div><div class="item-name">${esc(it.name)}</div>${it.desc ? `<div class="item-desc">${esc(it.desc)}</div>` : ''}</div><div class="opts">`;
-        it.options.forEach(([label, price], oi) => {
-          const aria = `Add ${it.name}${label ? ' ' + label : ''} to my order`;
-          if (price == null) html += `<button class="opt ask" type="button" data-add="${cat.id}|${esc(it.name)}|${oi}" aria-label="${esc(aria)}">Price by DM <span class="plus">+</span></button>`;
-          else html += `<button class="opt" type="button" data-add="${cat.id}|${esc(it.name)}|${oi}" data-base="${price}" aria-label="${esc(aria)}">${label ? esc(label) + ' · ' : ''}<b>${fmt(price)}</b> <span class="plus">+</span></button>`;
+      const ownPhotos = g.items.some(it => 'photo' in it);
+      if (ownPhotos) {                                     // one card per item, each with its own picture
+        html += '<div class="pgrid">' + g.items.map(it => `<article class="pcard"><div class="pc-img">${
+          it.photo ? imgTag(it.photo, it.name, '(min-width: 900px) 360px, (min-width: 600px) 46vw, 92vw')
+                   : `<div class="ph-empty"><img src="img/logo-192.webp" width="192" height="192" alt="" loading="lazy">Photo coming soon</div>`
+        }</div><div class="pc-body"><h3>${esc(it.name)}</h3>${it.desc ? `<span class="row-desc">${esc(it.desc)}</span>` : ''}${optsHtml(cat, it)}</div></article>`).join('') + '</div>';
+      } else {                                             // family card: one big picture, every flavour next to it
+        const title = cat.groups.length > 1 ? nice(g.name) : cat.title;
+        html += `<article class="fam"><div class="fam-photo">${g.photo ? imgTag(g.photo, title, '(min-width: 900px) 560px, 92vw') : ''}<span class="tag">${esc(title)}</span></div><div class="fam-body"><h3>${esc(title)}</h3>`;
+        g.items.forEach(it => {
+          html += `<div class="row"><div class="row-name">${esc(it.name)}${it.desc ? `<span class="row-desc">${esc(it.desc)}</span>` : ''}</div>${optsHtml(cat, it)}</div>`;
         });
-        html += '</div></div>';
-      });
-      html += '</div>';
+        html += '</div></article>';
+      }
     });
-    html += '</div>';
     p.innerHTML = html;
     panels.appendChild(p);
   });
@@ -93,7 +106,11 @@
     });
     $$('.panel', panels).forEach(p => p.hidden = p.id !== 'panel-' + id);
   };
-  tabs.addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) selectTab(t.id.slice(4)); });
+  tabs.addEventListener('click', e => {
+    const t = e.target.closest('.tab'); if (!t) return;
+    selectTab(t.id.slice(4));
+    if ($('#panels').getBoundingClientRect().top < 0) $('#menu-title').scrollIntoView({ behavior: 'smooth' });
+  });
   tabs.addEventListener('keydown', e => {
     const list = $$('.tab', tabs), i = list.indexOf(document.activeElement);
     if (i < 0) return;
@@ -117,7 +134,7 @@
   /* ---------------- cart ---------------- */
   const find = (catId, name) => {
     const cat = M.categories.find(c => c.id === catId); if (!cat) return null;
-    for (const g of cat.groups) { const it = g.items.find(i => i.name === name); if (it) return { cat, it }; }
+    for (const g of cat.groups) { const it = g.items.find(i => i.name === name); if (it) return { cat, g, it }; }
     return null;
   };
   // never trust what is stored on the device: keep only lines that exist in the menu, with sane values.
@@ -146,7 +163,7 @@
     const unit = base == null ? null : base + (l.crispy ? M.crispyExtra : 0);
     // "Gyoza · Poulet", "Onigiri · Thon + Avocat + Fromage", "Sushi · Avocat" but "Avocat + Saumon" stays as is
     const needPrefix = PREFIX.includes(l.cat) && !(l.cat === 'sushi' && l.name.includes('+'));
-    return { title: needPrefix ? `${f.cat.title} · ${l.name}` : l.name, label: label2, unit };
+    return { title: needPrefix ? `${f.cat.title} · ${l.name}` : l.name, label: label2, unit, photo: f.it.photo || f.g.photo || null };
   };
 
   const add = (catId, name, opt, btn) => {
@@ -204,7 +221,8 @@
     $('#tbd-note').hidden = !tbd;
     $('#lines').innerHTML = cart.map((l, idx) => {
       const i = lineInfo(l); if (!i) return '';
-      return `<li class="line"><div><div class="line-name">${esc(i.title)}</div>${i.label ? `<div class="line-opt">${esc(i.label)}</div>` : ''}</div>
+      const img = `<img class="line-img" src="img/${i.photo ? i.photo + '-600.webp' : 'logo-192.webp'}" width="52" height="52" alt="">`;
+      return `<li class="line">${img}<div class="line-name">${esc(i.title)}${i.label ? `<small>${esc(i.label)}</small>` : ''}</div>
         <div class="line-price">${i.unit == null ? 'price by DM' : fmt(i.unit * l.qty)}</div>
         <div class="qty"><button type="button" data-dec="${idx}" aria-label="Remove one ${esc(i.title)}">−</button><span>${l.qty}</span><button type="button" data-inc="${idx}" aria-label="Add one ${esc(i.title)}">+</button></div></li>`;
     }).join('');
@@ -275,23 +293,8 @@
   let tt;
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); };
 
-  /* ---------------- decoration: torn paper edges ---------------- */
-  let seed = 7;
-  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  const tearPath = () => {
-    let d = 'M0 26 L0 ' + (8 + rnd() * 8).toFixed(1);
-    for (let x = 0; x <= 1200; x += 14 + rnd() * 16) d += ` L${x.toFixed(1)} ${(4 + rnd() * 14).toFixed(1)}`;
-    return d + ' L1200 12 L1200 26 Z';
-  };
-  $$('.sec.paper').forEach(s => {
-    ['top', 'bot'].forEach(pos => {
-      const p1 = tearPath(), p2 = tearPath();
-      s.insertAdjacentHTML('afterbegin', `<svg class="tear ${pos}" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path class="rim" d="${p1}"/><path d="${p2}" transform="translate(0 5)"/></svg>`);
-    });
-  });
-
   /* reveal on scroll */
-  const rv = $$('.sec-head, .card, .steps li, .occ-card, .gallery .pola, .deliv-card, .faq details, .about');
+  const rv = $$('.sec-head, .occ-card, .steps li, .deliv-card, .faq details');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // anything that is in view or already scrolled past gets revealed (robust to fast scrolls and anchor jumps)
     let pending = rv.slice(), ticking = false;
