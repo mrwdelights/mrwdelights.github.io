@@ -213,7 +213,7 @@
   const render = () => {
     const { sum, count, tbd } = totals();
     const empty = count === 0;
-    $('#bar-empty').hidden = !empty;
+    $('#orderbar').hidden = empty; document.body.classList.toggle('has-cart', !empty);
     $('#bar-cart').hidden = empty;
     $('#bar-count').textContent = count + (count > 1 ? ' items' : ' item');
     $('#bar-total').textContent = fmt(sum) + (tbd ? '+' : '');
