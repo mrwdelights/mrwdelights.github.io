@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://mrwdelights.github.io/</loc>
     <lastmod>2026-12-14</lastmod>
+    <image:image><image:loc>https://mrwdelights.github.io/img/logo-512.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/sushi-cake-2-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/california-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/assortiment-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/crispy-box-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/sushi-long-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/onigiri-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/gyoza-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/tasty-bowls-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/pancakes-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/red-velvet-slice-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/red-velvet-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/crunchy-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/cinnamon-1200.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrwdelights.github.io/img/stand-1200.webp</image:loc></image:image>
   </url>
 </urlset>

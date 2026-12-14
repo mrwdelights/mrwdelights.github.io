@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "MRW Delights · Sushi & sweets",
+  "short_name": "MRW Delights",
+  "description": "Marwa's homemade sushi, onigiri, gyoza and sweet treats in Algiers. Free delivery at “la Fac centrale”. Order by Instagram DM.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8FB",
+  "theme_color": "#4E243F",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "The menu", "url": "/#menu", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Special orders", "url": "/#special", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

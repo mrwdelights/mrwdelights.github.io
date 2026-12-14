@@ -311,6 +311,51 @@
     check();
   }
 
+  /* menu tabs: fade the edge where more tabs are hidden */
+  const edges = () => {
+    const max = tabs.scrollWidth - tabs.clientWidth;
+    tabs.classList.toggle('more-l', tabs.scrollLeft > 4);
+    tabs.classList.toggle('more-r', tabs.scrollLeft < max - 4);
+  };
+  tabs.addEventListener('scroll', edges, { passive: true });
+  addEventListener('resize', edges);
+  edges();
+
+  /* share the menu: the phone's share sheet (WhatsApp, Instagram, Messenger…), or copy the link */
+  const SHARE = { title: 'MRW Delights', text: 'Homemade sushi & sweets by Marwa, free delivery at “la Fac centrale” 🍣💜', url: 'https://mrwdelights.github.io/' };
+  $$('[data-share]').forEach(b => b.addEventListener('click', async () => {
+    if (navigator.share) { try { await navigator.share(SHARE); } catch {} return; }
+    const ok = copySync(SHARE.url);
+    toast(ok ? 'Link copied! Send it to a friend 💌' : SHARE.url);
+  }));
+
+  /* the menu for search engines (schema.org), built from data/menu.js so it never gets out of date */
+  try {
+    const ld = {
+      '@context': 'https://schema.org', '@type': 'Menu', name: 'MRW Delights menu', inLanguage: 'en',
+      url: 'https://mrwdelights.github.io/#menu',
+      hasMenuSection: M.categories.map(cat => ({
+        '@type': 'MenuSection', name: cat.title,
+        hasMenuItem: cat.groups.flatMap(g => g.items.map(it => {
+          const item = { '@type': 'MenuItem', name: (PREFIX.includes(cat.id) ? cat.title + ' ' : '') + it.name };
+          const photo = it.photo || g.photo;
+          if (photo) item.image = 'https://mrwdelights.github.io/img/' + photo + '-600.webp';
+          if (it.desc) item.description = it.desc;
+          const offers = it.options.filter(([, price]) => price != null)
+            .map(([label, price]) => ({ '@type': 'Offer', name: label || it.name, price, priceCurrency: 'DZD' }));
+          if (offers.length) item.offers = offers;
+          return item;
+        }))
+      }))
+    };
+    const tag = document.createElement('script');
+    tag.type = 'application/ld+json'; tag.textContent = JSON.stringify(ld);
+    document.head.appendChild(tag);
+  } catch {}
+
+  /* installable app + offline reading (sw.js) */
+  if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+
   $('#year').textContent = new Date().getFullYear();
   render();
 })();

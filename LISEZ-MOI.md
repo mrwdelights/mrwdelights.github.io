@@ -11,6 +11,10 @@ Site d'une seule page, en anglais, sans framework, hébergé sur GitHub Pages.
 | `css/style.css` | Couleurs, polices, mise en page |
 | `js/main.js` | Onglets du menu, panier, message de commande Instagram |
 | `img/` | Photos en WebP (600 px et 1200 px), logo, image de partage `og-image.jpg` |
+| `fonts/` | Les 4 polices (Nunito, Playfair Display droit et italique, Great Vibes), servies par le site lui-même |
+| `manifest.webmanifest`, `sw.js`, `img/app/` | Site installable comme une appli (« Ajouter à l'écran d'accueil »), lisible sans connexion |
+| `404.html` | Page affichée pour une adresse qui n'existe pas |
+| `robots.txt`, `sitemap.xml`, `google….html` | Référencement Google. **Ne jamais supprimer le fichier `google….html`** (validation Search Console) |
 
 ## Changer un prix
 
@@ -42,3 +46,14 @@ Le panier reste en mémoire sur le téléphone du client s'il ferme la page.
 - Les **zones de livraison** en dehors de « la Fac centrale ».
 
 Règle de texte : « la Fac centrale » s'écrit toujours entre guillemets (on change de langue).
+
+## Après une modification des styles ou des scripts
+
+Dans `index.html` (et `404.html` pour le style), augmenter le numéro `?v=` du fichier modifié, par exemple `css/style.css?v=6` devient `?v=7`, et faire de même dans la liste `CORE` en haut de `sw.js`. Les visiteurs reçoivent ainsi tout de suite la nouvelle version.
+Un changement de prix dans `data/menu.js` n'a pas besoin de ça : le menu est toujours relu en ligne en priorité.
+
+## Ce que Google lit
+
+- Le titre, la description et les données « schema.org » en haut de `index.html` (nom, autres noms comme Mrw.Delights, zone de livraison).
+- Le menu avec les prix, généré automatiquement depuis `data/menu.js` (rien à faire).
+- `sitemap.xml` liste la page et ses photos (pour Google Images).
